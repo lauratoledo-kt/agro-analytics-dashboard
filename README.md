@@ -4,6 +4,8 @@ Trabalho da disciplina **Banco de Dados II · Data Analytics Challenge**.
 
 Painel gerencial com cinco indicadores (KPIs) calculados em SQL a partir da base `agro_analytics`. O objetivo é mostrar a uma empresa agrícola onde a produção rende mais, onde perde dinheiro e onde vale investir.
 
+**🔗 Abrir o painel:** https://lauratoledo-kt.github.io/agro-analytics-dashboard/dashboard_agro.html
+
 > Os dados da base são fictícios.
 
 ---
@@ -215,7 +217,7 @@ O painel é o arquivo [`dashboard_agro.html`](dashboard_agro.html): uma página 
 
 ### Abrir o painel
 
-- **Online:** pelo link do GitHub Pages do repositório, se estiver ativado.
+- **Online:** https://lauratoledo-kt.github.io/agro-analytics-dashboard/dashboard_agro.html
 - **No computador:** baixe ou clone o repositório e abra `dashboard_agro.html` em qualquer navegador (Chrome, Edge, Firefox).
 
 ### Reproduzir os números
