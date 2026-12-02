@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agro Analytics | Painel Gerencial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#f2f4f0; --card:#ffffff; --ink:#17231b; --muted:#5b6a60; --line:#e0e6e1;
+    --brand:#1f4d33; --brand-2:#2f7a4b;
+    --good:#2f7a4b; --good-bg:#dcefe2; --good-ink:#1c5233;
+    --warn:#c8870e; --warn-bg:#faecc9; --warn-ink:#7a5106;
+    --bad:#b8402f;  --bad-bg:#f7dcd6;  --bad-ink:#86281b;
+    --neutral:#b4bdb7;
+    --font:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --display:"Space Grotesk", "Inter", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 var(--font)}
+  .wrap{max-width:1180px; margin:0 auto; padding-inline:max(16px, env(safe-area-inset-left,0px)) max(16px, env(safe-area-inset-right,0px))}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* Cabeçalho */
+  .top{background:var(--brand); color:#fff; padding-block:28px 26px}
+  .eyebrow{font-size:12px; letter-spacing:.12em; text-transform:uppercase; opacity:.75; margin:0}
+  h1{font-family:var(--display); font-size:32px; line-height:1.15; margin:6px 0 8px; text-wrap:balance}
+  .top p.lead{margin:0; max-width:70ch; opacity:.92}
+  .facts{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding:0; list-style:none}
+  .facts li{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 12px; font-size:13px}
+
+  main{padding-block:24px 40px; display:flex; flex-direction:column; gap:28px}
+  h2{font-family:var(--display); font-size:21px; margin:0 0 4px}
+  .section-intro{color:var(--muted); margin:0 0 14px; max-width:80ch}
+
+  /* Cartões de KPI */
+  .kpis{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:12px}
+  @media (max-width:900px){ .kpis{grid-template-columns:repeat(2, minmax(0,1fr))} .kpis .kpi:last-child{grid-column:1 / -1} }
+  @media (max-width:430px){ .kpis{grid-template-columns:minmax(0,1fr)} }
+  .kpi{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:6px; min-width:0}
+  .kpi .tag{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600}
+  .kpi .name{font-weight:600; font-size:14px; line-height:1.3}
+  .kpi .value{font-family:var(--display); font-size:30px; font-weight:700; line-height:1.1; margin-top:4px}
+  .kpi .unit{font-size:13px; color:var(--muted)}
+  .kpi .detail{font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:8px; margin-top:auto}
+  .kpi .detail b{color:var(--ink); font-weight:600}
+
+  .legend-box{display:flex; flex-wrap:wrap; gap:16px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; font-size:13px; color:var(--muted)}
+  .legend-box strong{color:var(--ink)}
+  .dot{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+
+  /* Seções por KPI */
+  .block{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:24px}
+  @media (max-width:860px){ .block{grid-template-columns:minmax(0,1fr)} }
+  .block.full{grid-template-columns:minmax(0,1fr)}
+  .block.full .explain dl{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:12px 24px}
+  .block .head{grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; border-bottom:1px solid var(--line); padding-bottom:12px}
+  .block .head .k{font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#fff; background:var(--brand-2); border-radius:6px; padding:2px 8px}
+  .block .head h3{font-family:var(--display); font-size:19px; margin:0}
+  .block .head .q{color:var(--muted); width:100%; margin:0}
+  .explain{display:flex; flex-direction:column; gap:12px; min-width:0}
+  .explain dt{font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+  .explain dd{margin:2px 0 0}
+  .explain dl{margin:0; display:flex; flex-direction:column; gap:12px}
+  .formula{font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; font-size:13px; background:var(--bg); border-radius:6px; padding:6px 8px; display:inline-block}
+  .decision{background:var(--good-bg); color:var(--good-ink); border-radius:10px; padding:10px 12px; font-size:14px}
+  .decision.warn{background:var(--warn-bg); color:var(--warn-ink)}
+  .chart{min-width:0}
+  .chart-title{font-weight:600; font-size:14px; margin:0 0 10px}
+
+  /* Barras horizontais */
+  .bars{display:flex; flex-direction:column; gap:10px}
+  .bar-row{display:grid; grid-template-columns:110px minmax(0,1fr) 92px; align-items:center; gap:10px}
+  .bar-label{font-size:14px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .bar-track{position:relative; height:26px; background:var(--bg); border-radius:6px}
+  .bar-fill{position:absolute; left:0; top:0; bottom:0; border-radius:6px}
+  .bar-mark{position:absolute; top:-5px; bottom:-5px; border-left:2px dashed var(--ink); opacity:.55}
+  .bar-value{font-size:14px; font-weight:600; text-align:right}
+  .bar-sub{display:block; font-size:12px; font-weight:400; color:var(--muted)}
+  .chart-note{font-size:12px; color:var(--muted); margin-top:10px; display:flex; gap:14px; flex-wrap:wrap}
+  .chart-note .line{display:inline-block; width:14px; border-top:2px dashed var(--ink); opacity:.55; vertical-align:middle; margin-right:6px}
+
+  /* Mapa de calor */
+  .heat-wrap{overflow-x:auto}
+  table.heat{border-collapse:separate; border-spacing:4px; width:100%; min-width:460px; font-size:14px}
+  table.heat th{font-weight:600; font-size:13px; color:var(--muted); padding:4px 6px; text-align:center}
+  table.heat th.row{text-align:left; color:var(--ink); font-size:14px; white-space:nowrap}
+  table.heat td{text-align:center; padding:10px 4px; border-radius:6px; font-weight:600}
+  table.heat td.total, table.heat tr.total td{background:var(--bg); color:var(--ink); border:1px solid var(--line)}
+  .lv-good{background:var(--good-bg); color:var(--good-ink)}
+  .lv-warn{background:var(--warn-bg); color:var(--warn-ink)}
+  .lv-bad{background:var(--bad-bg); color:var(--bad-ink)}
+
+  /* Barras empilhadas de qualidade */
+  .stack{display:flex; height:28px; border-radius:6px; overflow:hidden}
+  .stack span{display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:600; min-width:0; overflow:hidden; white-space:nowrap}
+
+  /* Recomendações */
+  .recs{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
+  @media (max-width:760px){ .recs{grid-template-columns:1fr} }
+  .rec{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; border-top:4px solid var(--good)}
+  .rec.warn{border-top-color:var(--warn)} .rec.bad{border-top-color:var(--bad)}
+  .rec h4{margin:0 0 6px; font-size:15px}
+  .rec p{margin:0; color:var(--muted); font-size:14px}
+  .rec p b{color:var(--ink)}
+
+  footer{color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:16px}
+  footer ul{margin:6px 0 0; padding-left:18px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Banco de Dados II · Data Analytics Challenge</p>
+    <h1>Agro Analytics: painel gerencial de colheitas</h1>
+    <p class="lead">Uma empresa agrícola quer saber onde a produção rende mais, onde perde dinheiro e onde investir. Este painel responde a essas perguntas com cinco indicadores, calculados a partir das colheitas registradas na base.</p>
+    <ul class="facts">
+      <li class="num">360 colheitas</li>
+      <li>12 fazendas</li>
+      <li>4 municípios</li>
+      <li>5 culturas</li>
+      <li>jan. a out. de 2026</li>
+      <li>Dados fictícios</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- RESUMO -->
+  <section aria-labelledby="resumo">
+    <h2 id="resumo">Resumo da empresa</h2>
+    <p class="section-intro">Cada cartão mostra o resultado da empresa inteira, e logo abaixo o melhor e o pior caso. Os detalhes de cada indicador estão nas seções seguintes.</p>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <div class="legend-box" role="note">
+    <strong>Como ler as cores:</strong>
+    <span><span class="dot" style="background:var(--good)"></span>bom resultado</span>
+    <span><span class="dot" style="background:var(--warn)"></span>atenção</span>
+    <span><span class="dot" style="background:var(--bad)"></span>crítico</span>
+    <span><span class="line" style="display:inline-block;width:14px;border-top:2px dashed var(--ink);opacity:.55;vertical-align:middle;margin-right:6px"></span>média da empresa ou meta</span>
+  </div>
+
+  <!-- KPI 1 -->
+  <section class="block" aria-labelledby="k1">
+    <div class="head">
+      <span class="k">KPI 1</span><h3 id="k1">Receita por hectare</h3>
+      <p class="q">Em qual município cada hectare colhido gera mais dinheiro?</p>
+    </div>
+    <div class="explain">
+      <dl>
+        <div><dt>O que mede</dt><dd>Quanto a empresa fatura, em média, por hectare colhido em cada município. Dividir pela área permite comparar municípios de tamanhos diferentes.</dd></div>
+        <div><dt>Como é calculado</dt><dd><span class="formula">Σ(quantidade × preço de venda) ÷ Σ área colhida</span></dd></div>
+        <div><dt>Leitura</dt><dd id="k1-read"></dd></div>
+      </dl>
+      <div class="decision" id="k1-dec"></div>
+    </div>
+    <div class="chart">
+      <p class="chart-title">Receita por hectare colhido (R$/ha)</p>
+      <div class="bars" id="chart1"></div>
+      <div class="chart-note"><span><span class="line"></span>Média da empresa: <b class="num" id="k1-avg"></b></span></div>
+    </div>
+  </section>
+
+  <!-- KPI 2 -->
+  <section class="block full" aria-labelledby="k2">
+    <div class="head">
+      <span class="k">KPI 2</span><h3 id="k2">Margem de resultado</h3>
+      <p class="q">Quais combinações de município e cultura dão mais lucro, e onde vale investir?</p>
+    </div>
+    <div class="explain">
+      <dl>
+        <div><dt>O que mede</dt><dd>De cada R$ 100 vendidos, quanto sobra depois de pagar o custo da colheita. É o principal indicador para decidir onde investir.</dd></div>
+        <div><dt>Como é calculado</dt><dd><span class="formula">(receita − custo total) ÷ receita × 100</span></dd></div>
+        <div><dt>Como ler o mapa</dt><dd>Cada célula é um município em uma cultura. <span class="lv-good" style="padding:1px 6px;border-radius:4px">30% ou mais</span> <span class="lv-warn" style="padding:1px 6px;border-radius:4px">20% a 30%</span> <span class="lv-bad" style="padding:1px 6px;border-radius:4px">abaixo de 20%</span>. A última linha e a última coluna trazem o total.</dd></div>
+        <div><dt>Leitura</dt><dd id="k2-read"></dd></div>
+      </dl>
+      <div class="decision" id="k2-dec"></div>
+    </div>
+    <div class="chart">
+      <p class="chart-title">Mapa de calor da margem (%)</p>
+      <div class="heat-wrap"><table class="heat num" id="heat"></table></div>
+    </div>
+  </section>
+
+  <!-- KPI 3 -->
+  <section class="block" aria-labelledby="k3">
+    <div class="head">
+      <span class="k">KPI 3</span><h3 id="k3">Produtividade vs. referência</h3>
+      <p class="q">Cada município colhe o que deveria colher na área plantada?</p>
+    </div>
+    <div class="explain">
+      <dl>
+        <div><dt>O que mede</dt><dd>A quantidade colhida comparada à produtividade esperada de cada cultura (kg por hectare de referência). 100% significa colher exatamente o esperado.</dd></div>
+        <div><dt>Como é calculado</dt><dd><span class="formula">Σ quantidade ÷ Σ(área × produtividade de referência) × 100</span></dd></div>
+        <div><dt>Leitura</dt><dd id="k3-read"></dd></div>
+      </dl>
+      <div class="decision warn" id="k3-dec"></div>
+    </div>
+    <div class="chart">
+      <p class="chart-title">Produtividade em relação ao esperado (%)</p>
+      <div class="bars" id="chart3"></div>
+      <div class="chart-note"><span><span class="line"></span>Meta: 100% da referência</span><span>Abaixo de cada valor: quanto falta para 100%</span></div>
+    </div>
+  </section>
+
+  <!-- KPI 4 -->
+  <section class="block" aria-labelledby="k4">
+    <div class="head">
+      <span class="k">KPI 4</span><h3 id="k4">Custo por hectare</h3>
+      <p class="q">Quanto custa colher um hectare de cada cultura?</p>
+    </div>
+    <div class="explain">
+      <dl>
+        <div><dt>O que mede</dt><dd>O custo total das colheitas de cada cultura dividido pela área colhida. Mostra quais culturas exigem mais capital por hectare.</dd></div>
+        <div><dt>Como é calculado</dt><dd><span class="formula">Σ custo total ÷ Σ área colhida</span></dd></div>
+        <div><dt>Leitura</dt><dd id="k4-read"></dd></div>
+      </dl>
+      <div class="decision warn" id="k4-dec"></div>
+    </div>
+    <div class="chart">
+      <p class="chart-title">Custo por hectare colhido (R$/ha)</p>
+      <div class="bars" id="chart4"></div>
+      <div class="chart-note"><span><span class="line"></span>Média da empresa: <b class="num" id="k4-avg"></b></span></div>
+    </div>
+  </section>
+
+  <!-- KPI 5 -->
+  <section class="block" aria-labelledby="k5">
+    <div class="head">
+      <span class="k">KPI 5</span><h3 id="k5">Qualidade das colheitas</h3>
+      <p class="q">Em qual município a qualidade do produto está melhor ou pior?</p>
+    </div>
+    <div class="explain">
+      <dl>
+        <div><dt>O que mede</dt><dd>A parcela das colheitas classificadas como Boa, Regular ou Ruim em cada município. Produto ruim vende mais barato e pode perder mercado.</dd></div>
+        <div><dt>Como é calculado</dt><dd><span class="formula">colheitas de cada qualidade ÷ total de colheitas do município × 100</span></dd></div>
+        <div><dt>Leitura</dt><dd id="k5-read"></dd></div>
+      </dl>
+      <div class="decision warn" id="k5-dec"></div>
+    </div>
+    <div class="chart">
+      <p class="chart-title">Distribuição da qualidade por município (% das colheitas)</p>
+      <div class="bars" id="chart5"></div>
+      <div class="chart-note">
+        <span><span class="dot" style="background:var(--good)"></span>Boa</span>
+        <span><span class="dot" style="background:var(--neutral)"></span>Regular</span>
+        <span><span class="dot" style="background:var(--bad)"></span>Ruim</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOMENDAÇÕES -->
+  <section aria-labelledby="recs">
+    <h2 id="recs">O que fazer com esses resultados</h2>
+    <p class="section-intro">Decisões sugeridas a partir dos cinco indicadores juntos.</p>
+    <div class="recs">
+      <div class="rec">
+        <h4>Investir: trigo em Ponta Grossa e aveia em Guarapuava</h4>
+        <p>São as combinações com maior margem (<b>43,8%</b> e <b>40,8%</b>). Ampliar a área dessas culturas nesses municípios tende a gerar mais lucro por real investido.</p>
+      </div>
+      <div class="rec bad">
+        <h4>Rever: aveia em Ponta Grossa, feijão em Guarapuava e milho em Palmeira</h4>
+        <p>Margens de <b>10,6%</b>, <b>14,4%</b> e <b>15,8%</b>, as menores da base. Vale renegociar custos ou trocar a cultura nessas áreas.</p>
+      </div>
+      <div class="rec warn">
+        <h4>Plano de ação para Palmeira</h4>
+        <p>Tem a <b>menor receita por hectare</b>, a <b>menor margem (25,5%)</b> e a <b>maior taxa de colheitas Ruim (11,9%)</b>. Os três problemas aparecem juntos, então o município pede prioridade.</p>
+      </div>
+      <div class="rec warn">
+        <h4>Assistência técnica em Castro</h4>
+        <p>É o município com maior volume (<b>130 colheitas</b>), mas colhe só <b>91,7%</b> do esperado. Subir a produtividade aqui tem o maior impacto na produção total.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Fonte e método</strong>
+    <ul>
+      <li>Base <code>agro_analytics</code> (tabelas colheitas, fazendas e culturas). Valores calculados pelas consultas do arquivo <code>kpis_agro_analytics.sql</code>.</li>
+      <li>Os valores dos cartões de resumo usam as mesmas fórmulas aplicadas à empresa inteira, isto é, as mesmas consultas sem o agrupamento por município ou cultura.</li>
+      <li>Receita = quantidade colhida × preço de venda por kg. A margem considera apenas o custo total registrado em cada colheita.</li>
+    </ul>
+  </footer>
+</main>
+
+<script>
+  // Resultados das consultas SQL (kpis_agro_analytics.sql)
+  const GERAL = { receitaHa: 6147.23, margem: 28.44, produtividade: 94.87, custoHa: 4398.79, boa: 231, total: 360 };
+
+  const KPI1 = [ // receita por hectare por município
+    { municipio: 'Ponta Grossa', colheitas: 64,  receitaHa: 6512.14 },
+    { municipio: 'Guarapuava',   colheitas: 82,  receitaHa: 6212.90 },
+    { municipio: 'Castro',       colheitas: 130, receitaHa: 6054.67 },
+    { municipio: 'Palmeira',     colheitas: 84,  receitaHa: 5940.70 }
+  ];
+  const KPI2 = [ // margem por município × cultura
+    ['Ponta Grossa','Trigo',575470.28,323622.94], ['Guarapuava','Aveia',301970.91,178723.69],
+    ['Palmeira','Soja',827038.98,548603.92],      ['Guarapuava','Milho',1647919.66,1093224.82],
+    ['Ponta Grossa','Milho',1075544.28,717848.81],['Ponta Grossa','Soja',677647.86,456541.98],
+    ['Guarapuava','Trigo',605930.15,409272.48],   ['Castro','Aveia',438172.16,296034.34],
+    ['Castro','Feijão',2834645.50,1932439.43],    ['Castro','Milho',1350262.15,930949.17],
+    ['Castro','Soja',1913656.55,1383667.66],      ['Palmeira','Feijão',1789511.49,1299035.48],
+    ['Guarapuava','Soja',1457978.95,1059502.29],  ['Palmeira','Trigo',600871.17,439252.13],
+    ['Palmeira','Aveia',410400.49,303858.07],     ['Ponta Grossa','Feijão',1611522.79,1209795.80],
+    ['Castro','Trigo',1235885.91,953714.96],      ['Palmeira','Milho',1174998.06,989723.68],
+    ['Guarapuava','Feijão',864069.15,739814.16],  ['Ponta Grossa','Aveia',240214.88,214861.04]
+  ].map(([municipio, cultura, receita, custo]) => ({ municipio, cultura, receita, custo }));
+  const KPI3 = [ // produtividade vs. referência por município
+    { municipio: 'Guarapuava', pct: 98.05 }, { municipio: 'Ponta Grossa', pct: 96.75 },
+    { municipio: 'Palmeira', pct: 94.59 },   { municipio: 'Castro', pct: 91.73 }
+  ];
+  const KPI4 = [ // custo por hectare por cultura
+    { cultura: 'Feijão', custoHa: 6250.71 }, { cultura: 'Milho', custoHa: 5342.29 },
+    { cultura: 'Soja', custoHa: 5227.41 },   { cultura: 'Trigo', custoHa: 2901.96 },
+    { cultura: 'Aveia', custoHa: 1656.82 }
+  ];
+  const KPI5 = [ // quantidade de colheitas por município e qualidade
+    { municipio: 'Castro', Boa: 85, Regular: 36, Ruim: 9 },
+    { municipio: 'Guarapuava', Boa: 57, Regular: 16, Ruim: 9 },
+    { municipio: 'Palmeira', Boa: 49, Regular: 25, Ruim: 10 },
+    { municipio: 'Ponta Grossa', Boa: 40, Regular: 21, Ruim: 3 }
+  ];
+
+  // ---------- utilitários ----------
+  const br = (v, d = 0) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const rs = v => 'R$ ' + br(v);
+  const pct = (v, d = 1) => br(v, d) + '%';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const set = (id, html) => { document.getElementById(id).innerHTML = html; };
+  const margem = (r, c) => (r - c) / r * 100;
+  const nivel = v => v >= 30 ? 'good' : v >= 20 ? 'warn' : 'bad';
+
+  function barRow(label, value, max, color, valueText, subText, markAt) {
+    const row = el('div', 'bar-row');
+    row.appendChild(el('div', 'bar-label', label));
+    const track = el('div', 'bar-track');
+    const fill = el('div', 'bar-fill'); fill.style.width = (value / max * 100) + '%'; fill.style.background = color;
+    track.appendChild(fill);
+    if (markAt !== undefined) { const m = el('div', 'bar-mark'); m.style.left = (markAt / max * 100) + '%'; track.appendChild(m); }
+    row.appendChild(track);
+    const val = el('div', 'bar-value num', valueText);
+    if (subText) val.appendChild(el('span', 'bar-sub', subText));
+    row.appendChild(val);
+    return row;
+  }
+
+  // ---------- cartões de resumo ----------
+  const m2 = KPI2.map(d => ({ ...d, m: margem(d.receita, d.custo) })).sort((a, b) => b.m - a.m);
+  const q5 = KPI5.map(d => { const t = d.Boa + d.Regular + d.Ruim; return { ...d, t, boa: d.Boa / t * 100, ruim: d.Ruim / t * 100 }; });
+  const piorRuim = [...q5].sort((a, b) => b.ruim - a.ruim)[0];
+  const melhorBoa = [...q5].sort((a, b) => b.boa - a.boa)[0];
+
+  const cards = [
+    { tag: 'KPI 1', name: 'Receita por hectare', value: rs(GERAL.receitaHa), unit: 'por hectare colhido',
+      detail: `Maior: <b>${KPI1[0].municipio}</b> (${rs(KPI1[0].receitaHa)})<br>Menor: <b>${KPI1[3].municipio}</b> (${rs(KPI1[3].receitaHa)})` },
+    { tag: 'KPI 2', name: 'Margem de resultado', value: pct(GERAL.margem), unit: 'do faturamento vira lucro',
+      detail: `Maior: <b>${m2[0].cultura} em ${m2[0].municipio}</b> (${pct(m2[0].m)})<br>Menor: <b>${m2[m2.length-1].cultura} em ${m2[m2.length-1].municipio}</b> (${pct(m2[m2.length-1].m)})` },
+    { tag: 'KPI 3', name: 'Produtividade vs. referência', value: pct(GERAL.produtividade), unit: 'do esperado foi colhido',
+      detail: `Maior: <b>${KPI3[0].municipio}</b> (${pct(KPI3[0].pct)})<br>Menor: <b>${KPI3[3].municipio}</b> (${pct(KPI3[3].pct)})` },
+    { tag: 'KPI 4', name: 'Custo por hectare', value: rs(GERAL.custoHa), unit: 'por hectare colhido',
+      detail: `Mais caro: <b>${KPI4[0].cultura}</b> (${rs(KPI4[0].custoHa)})<br>Mais barato: <b>${KPI4[4].cultura}</b> (${rs(KPI4[4].custoHa)})` },
+    { tag: 'KPI 5', name: 'Colheitas com qualidade Boa', value: pct(GERAL.boa / GERAL.total * 100), unit: `${GERAL.boa} de ${GERAL.total} colheitas`,
+      detail: `Melhor: <b>${melhorBoa.municipio}</b> (${pct(melhorBoa.boa)} Boa)<br>Mais "Ruim": <b>${piorRuim.municipio}</b> (${pct(piorRuim.ruim)})` }
+  ];
+  const kpis = document.getElementById('kpis');
+  cards.forEach(c => {
+    const k = el('article', 'kpi');
+    k.appendChild(el('div', 'tag', c.tag));
+    k.appendChild(el('div', 'name', c.name));
+    k.appendChild(el('div', 'value num', c.value));
+    k.appendChild(el('div', 'unit', c.unit));
+    const d = el('div', 'detail num'); d.innerHTML = c.detail; k.appendChild(d);
+    kpis.appendChild(k);
+  });
+
+  // ---------- KPI 1 ----------
+  (function () {
+    const max = 7000, box = document.getElementById('chart1');
+    KPI1.forEach(d => {
+      const acima = d.receitaHa >= GERAL.receitaHa;
+      box.appendChild(barRow(d.municipio, d.receitaHa, max, acima ? 'var(--good)' : 'var(--warn)',
+        rs(d.receitaHa), `${d.colheitas} colheitas`, GERAL.receitaHa));
+    });
+    document.getElementById('k1-avg').textContent = rs(GERAL.receitaHa);
+    const dif = KPI1[0].receitaHa - KPI1[3].receitaHa;
+    set('k1-read', `<b>${KPI1[0].municipio}</b> lidera com ${rs(KPI1[0].receitaHa)} por hectare. <b>${KPI1[3].municipio}</b> fica em último, ${rs(dif)} a menos por hectare. Ponta Grossa e Guarapuava estão acima da média; Castro e Palmeira, abaixo.`);
+    set('k1-dec', `Priorizar novas áreas em Ponta Grossa e Guarapuava, onde cada hectare rende mais.`);
+  })();
+
+  // ---------- KPI 2: mapa de calor ----------
+  (function () {
+    const muns = ['Castro', 'Guarapuava', 'Palmeira', 'Ponta Grossa'];
+    const culs = ['Aveia', 'Feijão', 'Milho', 'Soja', 'Trigo'];
+    const find = (m, c) => KPI2.find(d => d.municipio === m && d.cultura === c);
+    const soma = rows => { const r = rows.reduce((s, d) => s + d.receita, 0), c = rows.reduce((s, d) => s + d.custo, 0); return margem(r, c); };
+    const t = document.getElementById('heat');
+    const thead = el('thead'), hr = el('tr');
+    hr.appendChild(el('th', '', ''));
+    culs.forEach(c => hr.appendChild(el('th', '', c)));
+    hr.appendChild(el('th', '', 'Total'));
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = el('tbody');
+    muns.forEach(m => {
+      const tr = el('tr');
+      tr.appendChild(el('th', 'row', m));
+      culs.forEach(c => { const v = margem(find(m, c).receita, find(m, c).custo); tr.appendChild(el('td', 'lv-' + nivel(v), pct(v))); });
+      tr.appendChild(el('td', 'total', pct(soma(KPI2.filter(d => d.municipio === m)))));
+      tb.appendChild(tr);
+    });
+    const tot = el('tr', 'total');
+    tot.appendChild(el('th', 'row', 'Total'));
+    culs.forEach(c => tot.appendChild(el('td', '', pct(soma(KPI2.filter(d => d.cultura === c))))));
+    tot.appendChild(el('td', '', pct(GERAL.margem)));
+    tb.appendChild(tot); t.appendChild(tb);
+
+    const top = m2[0], low = m2[m2.length - 1];
+    set('k2-read', `A empresa transforma <b>${pct(GERAL.margem)}</b> do faturamento em resultado. A melhor combinação é <b>${top.cultura} em ${top.municipio}</b> (${pct(top.m)}); a pior é <b>${low.cultura} em ${low.municipio}</b> (${pct(low.m)}). A mesma cultura varia muito de um município para outro: a aveia vai de 10,6% a 40,8%.`);
+    set('k2-dec', `Investir onde as células estão verdes e rever as três células vermelhas antes do próximo plantio.`);
+  })();
+
+  // ---------- KPI 3 ----------
+  (function () {
+    const box = document.getElementById('chart3');
+    KPI3.forEach(d => {
+      const cor = d.pct >= 95 ? 'var(--good)' : d.pct >= 90 ? 'var(--warn)' : 'var(--bad)';
+      box.appendChild(barRow(d.municipio, d.pct, 100, cor, pct(d.pct), `faltam ${br(100 - d.pct, 1)} p.p.`, 100));
+    });
+    set('k3-read', `Nenhum município atinge 100% da referência; a empresa colhe <b>${pct(GERAL.produtividade)}</b> do esperado. <b>Guarapuava</b> chega mais perto (${pct(KPI3[0].pct)}). <b>Castro</b> fica mais longe (${pct(KPI3[3].pct)}), justamente onde há mais colheitas.`);
+    set('k3-dec', `Levar assistência técnica e revisão de manejo para Castro, onde ganhar produtividade afeta o maior volume.`);
+  })();
+
+  // ---------- KPI 4 ----------
+  (function () {
+    const max = 7000, box = document.getElementById('chart4');
+    KPI4.forEach(d => {
+      const acima = d.custoHa > GERAL.custoHa;
+      box.appendChild(barRow(d.cultura, d.custoHa, max, acima ? 'var(--warn)' : 'var(--good)', rs(d.custoHa), null, GERAL.custoHa));
+    });
+    document.getElementById('k4-avg').textContent = rs(GERAL.custoHa);
+    set('k4-read', `<b>Feijão</b>, milho e soja custam acima da média por hectare. <b>Feijão</b> é o mais caro (${rs(KPI4[0].custoHa)}), quase quatro vezes o custo da <b>aveia</b> (${rs(KPI4[4].custoHa)}).`);
+    set('k4-dec', `Revisar insumos e operações do feijão, que exige mais capital por hectare e tem margens baixas em Guarapuava e Palmeira.`);
+  })();
+
+  // ---------- KPI 5 ----------
+  (function () {
+    const box = document.getElementById('chart5');
+    [...q5].sort((a, b) => b.boa - a.boa).forEach(d => {
+      const row = el('div', 'bar-row');
+      row.appendChild(el('div', 'bar-label', d.municipio));
+      const s = el('div', 'stack');
+      [['Boa', 'var(--good)'], ['Regular', 'var(--neutral)'], ['Ruim', 'var(--bad)']].forEach(([k, cor]) => {
+        const p = d[k] / d.t * 100;
+        const seg = el('span', 'num', p >= 7 ? pct(p, 0) : '');
+        seg.style.width = p + '%'; seg.style.background = cor;
+        seg.title = `${k}: ${d[k]} de ${d.t} colheitas (${pct(p)})`;
+        s.appendChild(seg);
+      });
+      row.appendChild(s);
+      const v = el('div', 'bar-value num', pct(d.ruim));
+      v.appendChild(el('span', 'bar-sub', `Ruim · ${d.Ruim} de ${d.t}`));
+      row.appendChild(v);
+      box.appendChild(row);
+    });
+    set('k5-read', `<b>${pct(GERAL.boa / GERAL.total * 100)}</b> das colheitas da empresa saem com qualidade Boa. <b>${melhorBoa.municipio}</b> tem a maior parcela de Boa (${pct(melhorBoa.boa)}), mas também ${pct(q5.find(d => d.municipio === 'Guarapuava').ruim)} de Ruim. <b>${piorRuim.municipio}</b> tem a maior parcela de Ruim (${pct(piorRuim.ruim)}) e a menor de Boa.`);
+    set('k5-dec', `Investigar colheita e armazenagem em Palmeira, onde a qualidade está pior e a margem também é a menor.`);
+  })();
+</script>
+</body>
+</html>
