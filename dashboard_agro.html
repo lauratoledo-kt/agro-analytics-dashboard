@@ -280,7 +280,7 @@
   <footer>
     <strong>Fonte e método</strong>
     <ul>
-      <li>Base <code>agro_analytics</code> (tabelas colheitas, fazendas e culturas). Valores calculados pelas consultas do arquivo <code>kpis_agro_analytics.sql</code>.</li>
+      <li>Base <code>agro_analytics</code> (tabelas colheitas, fazendas e culturas). Valores calculados pelas consultas do arquivo <code>agro_analytics.sql</code>.</li>
       <li>Os valores dos cartões de resumo usam as mesmas fórmulas aplicadas à empresa inteira, isto é, as mesmas consultas sem o agrupamento por município ou cultura.</li>
       <li>Receita = quantidade colhida × preço de venda por kg. A margem considera apenas o custo total registrado em cada colheita.</li>
     </ul>
@@ -288,7 +288,7 @@
 </main>
 
 <script>
-  // Resultados das consultas SQL (kpis_agro_analytics.sql)
+  // Resultados das consultas SQL (agro_analytics.sql)
   const GERAL = { receitaHa: 6147.23, margem: 28.44, produtividade: 94.87, custoHa: 4398.79, boa: 231, total: 360 };
 
   const KPI1 = [ // receita por hectare por município
