@@ -92,7 +92,7 @@ A **receita** de uma colheita é `quantidade_kg × preco_venda_kg`, já que a ba
 
 ## 4. Consultas SQL
 
-As cinco consultas estão em [`kpis_agro_analytics.sql`](kpis_agro_analytics.sql). Cada uma tem um cabeçalho com o número do KPI, a finalidade e a fórmula.
+As cinco consultas estão em [`kpis_agro_analytics.sql`](kpis_agro_analytics.sql) e também no final de [`agro_analytics.sql`](agro_analytics.sql), junto com a criação da base. Cada uma tem um cabeçalho com o número do KPI, a finalidade e a fórmula.
 
 As consultas usam apenas `SELECT`, `JOIN`, `GROUP BY`, `ORDER BY`, `COUNT`, `SUM`, `ROUND` e operações aritméticas.
 
@@ -222,8 +222,8 @@ O painel é o arquivo [`dashboard_agro.html`](dashboard_agro.html): uma página 
 
 ### Reproduzir os números
 
-1. Execute o script da base `agro_analytics.sql` no MySQL 8.0+. Ele cria o banco e as três tabelas.
-2. Execute `kpis_agro_analytics.sql`. Cada consulta devolve a tabela de um KPI.
+1. Execute [`agro_analytics.sql`](agro_analytics.sql) no MySQL 8.0+. Ele cria o banco, as três tabelas, insere os dados e, no final, roda as cinco consultas dos KPIs.
+2. Se quiser rodar só as consultas, execute [`kpis_agro_analytics.sql`](kpis_agro_analytics.sql) depois que a base já existir. Cada consulta devolve a tabela de um KPI.
 3. Compare os resultados com a seção [Principais resultados](#6-principais-resultados).
 
 ## 10. Arquivos do projeto
@@ -231,7 +231,8 @@ O painel é o arquivo [`dashboard_agro.html`](dashboard_agro.html): uma página 
 | Arquivo | Conteúdo |
 |---|---|
 | `README.md` | Esta documentação |
-| `kpis_agro_analytics.sql` | As cinco consultas SQL dos KPIs |
+| `agro_analytics.sql` | Script completo: cria a base, insere os dados e roda as cinco consultas dos KPIs |
+| `kpis_agro_analytics.sql` | Só as cinco consultas SQL dos KPIs |
 | `dashboard_agro.html` | O painel gerencial |
 
 Tecnologias: MySQL 8.0 para as consultas; HTML, CSS e JavaScript puro para o painel, sem bibliotecas externas.
